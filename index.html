@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipamentos de Apoio ao Solo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #eef2f7; color: #1e293b; }
+  header { background: #1e3a8a; color: #fff; padding: 16px; position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 18px; }
+  header p { font-size: 12px; opacity: .8; margin-top: 4px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: #fff; border-bottom: 1px solid #dbe3ee; }
+  nav button { border: none; background: #e2e8f0; padding: 8px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+  nav button.ativo { background: #1e3a8a; color: #fff; }
+  main { padding: 12px; }
+  .resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card .num { font-size: 22px; font-weight: 700; }
+  .card .rot { font-size: 11px; color: #64748b; }
+  .verde { color: #15803d; } .vermelho { color: #b91c1c; }
+  .item { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; border-left: 4px solid #94a3b8; }
+  .item.disp { border-left-color: #15803d; }
+  .item.indisp { border-left-color: #b91c1c; }
+  .item.aguard { border-left-color: #b45309; }
+  .item h3 { font-size: 14px; margin-bottom: 4px; word-break: break-word; }
+  .item p { font-size: 12px; color: #475569; margin-top: 2px; word-break: break-word; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; margin-bottom: 6px; }
+  .vazio { text-align: center; color: #64748b; padding: 20px; font-size: 13px; }
+  .busca { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛠️ Equipamentos de Apoio ao Solo</h1>
+  <p>Dados da planilha — consulta por categoria</p>
+</header>
+
+<nav id="menu"></nav>
+
+<main>
+  <input class="busca" id="busca" placeholder="Buscar por PN, SN, local ou observação...">
+  <div class="resumo" id="resumo"></div>
+  <div id="lista"></div>
+</main>
+
+<script>
+const dados = {
+  "Macacos": [
+    {pn:"MAT300/4/2RN", sn:"1295", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"4A-9821-W12H4", sn:"61529", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"8518713-10", sn:"7239-008", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"9202", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"92031", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"273", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"271", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"270", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"256", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"255", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"TYPEB5NWITHKITA", sn:"92013", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"764D1100", sn:"11347-19", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"11373-10", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"11373-28", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"50K25177", sn:"11373-30", obs:"EQUIPAMENTO COM VAZAMENTO, FALTANDO PARTES", local:"H-003", status:"AGUARDANDO"},
+    {pn:"4A-9821-W12H4", sn:"2018-310-021", obs:"EQUIPAMENTO COM VAZAMENTO", local:"H-003", status:"AGUARDANDO"}
+  ],
+  "Teste pneumático e fonte de ar": [
+    {pn:"96384-100", sn:"T28", status:"DISPONÍVEL", obs:"TROCAR TOMADA, JÁ FOI CONVERSADO COM SO KISSINGER", local:"H-003"},
+    {pn:"51-211-844", sn:"9606", status:"INDISPONÍVEL", obs:"Não está dando partida", local:"H-003", matricula:"UFT7119"}
+  ],
+  "Teste hidráulico": [
+    {pn:"52211AB1", sn:"7922211201", status:"DISPONÍVEL", obs:"Falta óleo FH2 (teste hidráulico azul)", local:"H-002"},
+    {pn:"T61135-200", sn:"1", status:"DISPONÍVEL", obs:"", local:""},
+    {pn:"T61135-200", sn:"201861-T61135-200-002", status:"INDISPONÍVEL", obs:"Faltam: mangueiras, conexões e plug da tomada", local:"H-003"},
+    {pn:"MK3A", sn:"299", status:"INDISPONÍVEL", obs:"Falta plug de tomada", local:"H-003"},
+    {pn:"MK3A", sn:"99N2011", status:"INDISPONÍVEL", obs:"Desmontada", local:"oficina de apoio ao solo"},
+    {pn:"703a94-7508-00", sn:"139", status:"INDISPONÍVEL", obs:"Faltam: mangueiras, conexões, plug da tomada e cabo de energia", local:"H-002"},
+    {pn:"703a94-7508-00", sn:"NÃO ENCONTRADO FISICAMENTE", status:"INDISPONÍVEL", obs:"Faltam: mangueiras, conexões, plug da tomada e cabo de energia", local:"H-002"}
+  ],
+  "URA": [
+    {pn:"SM3455-5", sn:"18854", matricula:"84511", status:"INDISPONÍVEL", obs:"Aguardando material com pedido de emergência aberto 38124100000 (24/07/2024)"},
+    {pn:"SM3455-5", sn:"18708", matricula:"85287", status:"INDISPONÍVEL", obs:"Aguardando material com pedido de emergência aberto 38123603416 (15/07/2024)"},
+    {pn:"158", sn:"182549", matricula:"135648", status:"INDISPONÍVEL", obs:"Aguardando material com pedido de emergência aberto 38123603417 (15/07/2024)"}
+  ],
+  "UFT": [
+    {pn:"90CU420", sn:"113PS18485", matricula:"UFT 4214", status:"INDISPONÍVEL", obs:"UFT diesel mista, 115VAC e 28VDC. Aguardando material (pedido 381240097533)", local:"oficina de apoio ao solo"},
+    {pn:"JET-EX6D", sn:"217PS21920", matricula:"UFT 1204", status:"INDISPONÍVEL", obs:"UFT diesel com saída 28VDC. Aguardando material (pedido 381250101956)", local:"H-002"},
+    {pn:"500381-11107", sn:"111PS16323", matricula:"UFT 3702", status:"INDISPONÍVEL", obs:"Saída 28 VDC. Aguardando material (pedidos 381250102038; 381250102039)", local:"oficina de apoio ao solo"},
+    {pn:"TI1000GPU-24", sn:"070695-0001011", matricula:"", status:"INDISPONÍVEL", obs:"Saída 28 VDC. Aguardando material (pedido 381230095213)", local:"oficina de apoio ao solo"},
+    {pn:"45SX24", sn:"97490/3,23", matricula:"UFT 5773", status:"INDISPONÍVEL", obs:"Saída 28 VDC. Falta de material: placa controlboard", local:"oficina de apoio ao solo"},
+    {pn:"JET-EX6D", sn:"181", matricula:"UFT 2823", status:"INDISPONÍVEL", obs:"Saída 28 VDC", local:""},
+    {pn:"AP-578657", sn:"91490/3,24", matricula:"UFT 5774", status:"DISPONÍVEL", obs:"UFT diesel mista, 115VAC e 28VDC", local:"H-002"},
+    {pn:"2802 1232", sn:"377", matricula:"", status:"DISPONÍVEL", obs:"Saída 28 VDC", local:"H-002"},
+    {pn:"6T28-600CL", sn:"416PS21589", matricula:"UFT 2813", status:"DISPONÍVEL", obs:"Saída 28 VDC", local:"H-002"},
+    {pn:"5000488-31230", sn:"211PS16575", matricula:"UFT5726", status:"DISPONÍVEL", obs:"Saída 115VDC", local:"H-003"}
+  ]
+};
+
+const cores = {DISPONÍVEL:"disp", INDISPONÍVEL:"indisp", AGUARDANDO:"aguard"};
+let categoriaAtual = "Todas";
+
+function contar(lista){
+  const r = {total:lista.length, disp:0, indisp:0, aguard:0};
+  lista.forEach(i=>{
+    const s = (i.status||"").toUpperCase();
+    if(s==="DISPONÍVEL") r.disp++;
+    else if(s==="INDISPONÍVEL") r.indisp++;
+    else if(s==="AGUARDANDO") r.aguard++;
+  });
+  return r;
+}
+
+function renderResumo(){
+  const todos = Object.values(dados).flat();
+  const c = contar(categoriaAtual==="Todas" ? todos : dados[categoriaAtual]);
+  document.getElementById("resumo").innerHTML = `
+    <div class="card"><div class="num">${c.total}</div><div class="rot">Total</div></div>
+    <div class="card"><div class="num verde">${c.disp}</div><div class="rot">Disponíveis</div></div>
+    <div class="card"><div class="num vermelho">${c.indisp+c.aguard}</div><div class="rot">Indisponíveis / aguardando</div></div>`;
+}
+
+function renderMenu(){
+  const cats = ["Todas", ...Object.keys(dados)];
+  document.getElementById("menu").innerHTML = cats.map(c =>
+    `<button class="${c===categoriaAtual?'ativo':''}" data-cat="${c}">${c}</button>`).join("");
+  document.querySelectorAll("#menu button").forEach(b=>{
+    b.onclick = ()=>{ categoriaAtual = b.dataset.cat; render(); };
+  });
+}
+
+function renderLista(){
+  const termo = document.getElementById("busca").value.toLowerCase();
+  let itens = [];
+  const grupos = categoriaAtual==="Todas" ? Object.entries(dados) : [[categoriaAtual, dados[categoriaAtual]]];
+  grupos.forEach(([cat, lista])=>{
+    lista.forEach(i=> itens.push({...i, cat}));
+  });
+  itens = itens.filter(i => JSON.stringify(i).toLowerCase().includes(termo));
+
+  const el = document.getElementById("lista");
+  if(!itens.length){ el.innerHTML = `<div class="vazio">Nenhum equipamento encontrado.</div>`; return; }
+
+  el.innerHTML = itens.map(i=>{
+    const cls = cores[(i.status||"").toUpperCase()] || "";
+    return `
+    <div class="item ${cls}">
+      <span class="tag">${i.cat}</span>
+      <h3>PN: ${i.pn||"-"} &nbsp;|&nbsp; SN: ${i.sn||"-"}</h3>
+      ${i.matricula ? `<p><b>Matrícula:</b> ${i.matricula}</p>` : ""}
+      <p><b>Status:</b> ${i.status||"-"}</p>
+      ${i.local ? `<p><b>Local:</b> ${i.local}</p>` : ""}
+      ${i.obs ? `<p><b>Obs.:</b> ${i.obs}</p>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function render(){ renderMenu(); renderResumo(); renderLista(); }
+document.getElementById("busca").addEventListener("input", renderLista);
+render();
+</script>
+</body>
+</html>
